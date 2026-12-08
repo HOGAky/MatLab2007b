@@ -143,7 +143,7 @@ mB0 = plot(S1(1,3),S1(1,4),'o','MarkerSize',7,'MarkerFaceColor',[0 1 0],'MarkerE
 mC0 = plot(S1(1,1),S1(1,2),'o','MarkerSize',8,'MarkerFaceColor',[1 0 0],'MarkerEdgeColor','k');
 xlabel('x, м')
 ylabel('y, м')
-title('б - с учетом возмущения Луны')
+title('б - с учетом возмущения луны')
 
 ka = 1:4:length(ta);
 kb = 1:4:length(tb);

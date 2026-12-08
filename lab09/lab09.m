@@ -30,10 +30,6 @@ figure
 for i = 1:3
     subplot(1,3,i)
     plot(x(:,i),v(:,i),'LineWidth',1.1)
-    hold on
-    plot(x(1,i),v(1,i),'o','MarkerSize',6,'MarkerFaceColor','w','MarkerEdgeColor','k')
-    plot(x(end,i),v(end,i),'o','MarkerSize',6,'MarkerFaceColor',[0.5 0.5 0.5],'MarkerEdgeColor','k')
-    hold off
     grid on
     xlabel('x, ì')
     ylabel('v, ì/ñ')
@@ -49,6 +45,8 @@ xlim([xw0-0.5 xw1+0.5])
 ylim([-0.6 0.6])
 plot([xw0 xw0],[-0.4 0.4],'k-','LineWidth',4)
 plot([xw1 xw1],[-0.4 0.4],'k-','LineWidth',4)
+plot([xw0 xw1], [0 0], 'k-', 'LineWidth', 2)
+
 xa = [xw0 xpos xw1];
 hs = zeros(4,1);
 xx = [0 x(1,:) 0];

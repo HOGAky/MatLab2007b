@@ -1,65 +1,109 @@
-clear
-clc
-close all
+clear;
+clc;
+close all;
+
 E = 5e4;
 B = 0.5;
-alpha = 20*pi/180;
+
+x0 = 0;
+y0 = 0;
 v0 = 2e5;
-mp = 1.67e-27;
-qp = 1.6e-19;
-me = 9.11e-31;
-qe = -1.6e-19;
-ms = [mp me];
-qs = [qp qe];
-names = {'Протон','Электрон'};
-fig = zeros(1,2);
-hp = zeros(1,2);
-ht = zeros(1,2);
-xs = cell(1,2);
-ys = cell(1,2);
-for p = 1:2
-    m = ms(p);
-    q = qs(p);
-    Tc = 2*pi*m/(abs(q)*B);
-    s0 = [0;0;v0*cos(alpha);v0*sin(alpha)];
-    [t,s] = ode45(@(tt,ss) lorentz_rhs(tt,ss,m,q,E,B),linspace(0,4*Tc,1000),s0);
-    x = s(:,1);
-    y = s(:,2);
-    vx = s(:,3);
-    vy = s(:,4);
-    v = sqrt(vx.^2+vy.^2);
-    xs{p} = x;
-    ys{p} = y;
-    fig(p) = figure;
-    subplot(1,2,1)
-    hold on
-    grid on
-    axis equal
-    xlabel('x, м')
-    ylabel('y, м')
-    title(['Движение: ',names{p}])
-    hp(p) = plot(x(1),y(1),'o','MarkerSize',9,'MarkerFaceColor','r','MarkerEdgeColor','k');
-    ht(p) = plot(x(1),y(1),'b-','LineWidth',1);
-    pad = 0.08*max(max(x)-min(x),max(y)-min(y));
-    axis([min(x)-pad max(x)+pad min(y)-pad max(y)+pad])
-    subplot(1,2,2)
-    plot(t,v,'LineWidth',1.4)
-    grid on
-    xlabel('t, с')
-    ylabel('v, м/с')
-    title('Скорость частицы')
-end
-ks = 1:5:length(xs{1});
-c = 0;
-while any(ishandle(fig))
-    c = c+1;
-    k = ks(mod(c-1,length(ks))+1);
-    for p = 1:2
-        if ishandle(fig(p))
-            set(hp(p),'XData',xs{p}(k),'YData',ys{p}(k))
-            set(ht(p),'XData',xs{p}(1:k),'YData',ys{p}(1:k))
-        end
+alpha = 20 * pi / 180;
+
+vx0 = v0 * cos(alpha);
+vy0 = v0 * sin(alpha);
+s0 = [x0; y0; vx0; vy0];
+
+m = 1.67e-27;
+q = 1.6e-19;
+
+Tc = 2 * pi * m / (abs(q) * B);
+t_span = linspace(0, 4 * Tc, 600);
+
+[t, s] = ode45(@(t, s) lorentz_rhs(t, s, m, q, E, B), t_span, s0);
+
+x = s(:, 1);
+y = s(:, 2);
+vx = s(:, 3);
+vy = s(:, 4);
+v = sqrt(vx.^2 + vy.^2);
+
+figure('Name', 'Протон');
+
+subplot(1, 2, 2);
+plot(t, v, 'b', 'LineWidth', 1.4);
+grid on;
+xlabel('t, с');
+ylabel('v, м/с');
+title('Скорость протона v(t)');
+
+subplot(1, 2, 1);
+hold on;
+grid on;
+axis equal;
+xlabel('x, м');
+ylabel('y, м');
+title('Траектория протона');
+
+pad = 0.08 * max(max(x) - min(x), max(y) - min(y));
+axis([min(x) - pad, max(x) + pad, min(y) - pad, max(y) + pad]);
+
+track = plot(x(1), y(1), 'b-', 'LineWidth', 1.2);
+point = plot(x(1), y(1), 'ro', 'MarkerSize', 8, 'MarkerFaceColor', 'r');
+
+for k = 1:3:length(t)
+    if ~ishandle(point)
+        break;
     end
-    drawnow
-    pause(0.04)
+    set(track, 'XData', x(1:k), 'YData', y(1:k));
+    set(point, 'XData', x(k), 'YData', y(k));
+    drawnow;
+    pause(0.02);
+end
+
+m = 9.11e-31;
+q = -1.6e-19;
+
+Tc = 2 * pi * m / (abs(q) * B);
+t_span = linspace(0, 4 * Tc, 600);
+
+[t, s] = ode45(@(t, s) lorentz_rhs(t, s, m, q, E, B), t_span, s0);
+
+x = s(:, 1);
+y = s(:, 2);
+vx = s(:, 3);
+vy = s(:, 4);
+v = sqrt(vx.^2 + vy.^2);
+
+figure('Name', 'Электрон');
+
+subplot(1, 2, 2);
+plot(t, v, 'r', 'LineWidth', 1.4);
+grid on;
+xlabel('t, с');
+ylabel('v, м/с');
+title('Скорость электрона v(t)');
+
+subplot(1, 2, 1);
+hold on;
+grid on;
+axis equal;
+xlabel('x, м');
+ylabel('y, м');
+title('Траектория электрона');
+
+pad = 0.08 * max(max(x) - min(x), max(y) - min(y));
+axis([min(x) - pad, max(x) + pad, min(y) - pad, max(y) + pad]);
+
+track = plot(x(1), y(1), 'r-', 'LineWidth', 1.2);
+point = plot(x(1), y(1), 'bo', 'MarkerSize', 8, 'MarkerFaceColor', 'b');
+
+for k = 1:3:length(t)
+    if ~ishandle(point)
+        break;
+    end
+    set(track, 'XData', x(1:k), 'YData', y(1:k));
+    set(point, 'XData', x(k), 'YData', y(k));
+    drawnow;
+    pause(0.02);
 end
